@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  displayName   String
+  role          UserRole @default(USER)
+  avatarUrl     String?
+  walletCents   Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  messages      Message[]
+  transactions  Transaction[]
+}
+
+model OfficialAccount {
+  id            String   @id @default(cuid())
+  name          String
+  type          AccountType
+  verified      Boolean  @default(false)
+  description   String?
+  ownerId       String
+  owner         User     @relation(fields: [ownerId], references: [id])
+  subscribers   Subscription[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Subscription {
+  id                 String          @id @default(cuid())
+  userId             String
+  officialAccountId  String
+  user               User            @relation(fields: [userId], references: [id])
+  officialAccount    OfficialAccount @relation(fields: [officialAccountId], references: [id])
+  createdAt          DateTime        @default(now())
+}
+
+model Message {
+  id           String   @id @default(cuid())
+  senderId     String
+  receiverId   String
+  content      String
+  createdAt    DateTime @default(now())
+  sender       User     @relation("sender", fields: [senderId], references: [id])
+  receiver     User     @relation("receiver", fields: [receiverId], references: [id])
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  amount    Int      // in cents
+  currency  String   @default("XOF")
+  type      TxType
+  status    TxStatus @default(PENDING)
+  metadata  Json?
+  createdAt DateTime @default(now())
+}
+
+enum TxType {
+  CHARGE
+  PAYOUT
+  TRANSFER
+}
+
+enum TxStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum AccountType {
+  SERVICE
+  OFFICIAL
+}

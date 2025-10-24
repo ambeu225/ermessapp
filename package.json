@@ -1,0 +1,21 @@
+{
+  "name": "ermess",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c green,cyan \"npm run -w @ermess/server dev\" \"npm run -w @ermess/web dev\"",
+    "build": "npm run -w @ermess/server build && npm run -w @ermess/web build",
+    "start": "npm run -w @ermess/server start && npm run -w @ermess/web start",
+    "format": "prettier -w .",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "eslint": "^9.10.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3"
+  }
+}
